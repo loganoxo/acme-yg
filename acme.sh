@@ -1,4 +1,4 @@
-#!/bin/bash 
+#!/bin/bash
 export LANG=en_US.UTF-8
 red='\033[0;31m'
 bblue='\033[0;34m'
@@ -27,8 +27,8 @@ elif cat /proc/version | grep -q -E -i "ubuntu"; then
 release="Ubuntu"
 elif cat /proc/version | grep -q -E -i "centos|red hat|redhat"; then
 release="Centos"
-else 
-red "不支持当前的系统，请选择使用Ubuntu,Debian,Centos系统" && exit 
+else
+red "不支持当前的系统，请选择使用Ubuntu,Debian,Centos系统" && exit
 fi
 vsid=$(grep -i version_id /etc/os-release | cut -d \" -f2 | cut -d . -f1)
 op=$(cat /etc/redhat-release 2>/dev/null || cat /etc/os-release 2>/dev/null | grep -i pretty_name | cut -d \" -f2)
@@ -58,7 +58,7 @@ dnf update -y
 dnf install socat -y
 fi
 if [[ $release = Centos && ${vsid} =~ 8 ]]; then
-cd /etc/yum.repos.d/ && mkdir backup && mv *repo backup/ 
+cd /etc/yum.repos.d/ && mkdir backup && mv *repo backup/
 curl -o /etc/yum.repos.d/CentOS-Base.repo http://mirrors.aliyun.com/repo/Centos-8.repo
 sed -i -e "s|mirrors.cloud.aliyuncs.com|mirrors.aliyun.com|g " /etc/yum.repos.d/CentOS-*
 sed -i -e "s|releasever|releasever-stream|g" /etc/yum.repos.d/CentOS-*
@@ -144,7 +144,7 @@ fi
 checktls(){
 if [[ -f /root/ygkkkca/cert.crt && -f /root/ygkkkca/private.key ]] && [[ -s /root/ygkkkca/cert.crt && -s /root/ygkkkca/private.key ]]; then
 cronac
-green "域名证书申请成功或已存在！域名证书（cert.crt）和密钥（private.key）已保存到 /root/ygkkkca文件夹内" 
+green "域名证书申请成功或已存在！域名证书（cert.crt）和密钥（private.key）已保存到 /root/ygkkkca文件夹内"
 yellow "公钥文件crt路径如下，可直接复制"
 green "/root/ygkkkca/cert.crt"
 yellow "密钥文件key路径如下，可直接复制"
@@ -199,7 +199,7 @@ if echo $domainIP | grep -q "network unreachable\|timed out" || [[ -z $domainIP 
 domainIP=$(dig @2001:4860:4860::8888 +time=2 aaaa +short "$ym" 2>/dev/null | grep -m1 ':')
 fi
 if echo $domainIP | grep -q "network unreachable\|timed out" || [[ -z $domainIP ]] ; then
-red "未解析出IP，请检查域名是否输入有误" 
+red "未解析出IP，请检查域名是否输入有误"
 yellow "是否尝试手动输入强行匹配？"
 yellow "1：是！输入域名解析的IP"
 yellow "2：否！退出脚本"
@@ -225,7 +225,7 @@ else
 yellow "1、请确保CDN小黄云关闭状态(仅限DNS)，其他域名解析网站设置同理"
 yellow "2、请检查域名解析网站设置的IP是否正确"
 fi
-exit 
+exit
 else
 green "IP匹配正确，申请证书开始…………"
 fi
@@ -270,7 +270,7 @@ green "已输入的域名:$ym" && sleep 1
 checkacmeca
 freenom=`echo $ym | awk -F '.' '{print $NF}'`
 if [[ $freenom =~ tk|ga|gq|ml|cf ]]; then
-red "经检测，你正在使用freenom免费域名解析，不支持当前DNS API模式，脚本退出" && exit 
+red "经检测，你正在使用freenom免费域名解析，不支持当前DNS API模式，脚本退出" && exit
 fi
 if [[ -n $(echo $ym | grep \*) ]]; then
 green "经检测，当前为泛域名证书申请，" && sleep 2
@@ -282,7 +282,7 @@ checkip
 echo
 ab="请选择托管域名解析服务商：\n1.Cloudflare\n2.腾讯云DNSPod\n3.阿里云Aliyun\n 请选择："
 readp "$ab" cd
-case "$cd" in 
+case "$cd" in
 1 )
 readp "请复制Cloudflare的Global API Key：" GAK
 export CF_Key="$GAK"
@@ -359,14 +359,14 @@ acme(){
 mkdir -p /root/ygkkkca
 ab="1.选择独立80端口模式申请证书（仅需域名，小白推荐），安装过程中将强制释放80端口\n2.选择DNS API模式申请证书（需域名、ID、Key），自动识别单域名与泛域名\n 请选择："
 readp "$ab" cd
-case "$cd" in 
+case "$cd" in
 1 ) acme2 && acme3 && ACMEstandaloneDNScheck;;
 2 ) acme3 && ACMEDNScheck;;
 esac
 }
 
 Certificate(){
-[[ -z $(~/.acme.sh/acme.sh -v 2>/dev/null) ]] && yellow "未安装acme.sh证书申请，无法执行" && exit 
+[[ -z $(~/.acme.sh/acme.sh -v 2>/dev/null) ]] && yellow "未安装acme.sh证书申请，无法执行" && exit
 green "Main_Domainc下显示的域名就是已申请成功的域名证书，Renew下显示对应域名证书的自动续期时间点"
 bash ~/.acme.sh/acme.sh --list
 #readp "请输入要撤销并删除的域名证书（复制Main_Domain下显示的域名，退出请按Ctrl+c）:" ym
@@ -395,7 +395,7 @@ fi
 cronac(){
 uncronac
 crontab -l > /tmp/crontab.tmp
-echo "0 0 * * * root bash ~/.acme.sh/acme.sh --cron -f >/dev/null 2>&1" >> /tmp/crontab.tmp
+echo "0 0 * * * root bash ~/.acme.sh/acme.sh --cron >/dev/null 2>&1" >> /tmp/crontab.tmp
 crontab /tmp/crontab.tmp
 rm /tmp/crontab.tmp
 }
@@ -406,19 +406,19 @@ crontab /tmp/crontab.tmp
 rm /tmp/crontab.tmp
 }
 acmerenew(){
-[[ -z $(~/.acme.sh/acme.sh -v 2>/dev/null) ]] && yellow "未安装acme.sh证书申请，无法执行" && exit 
+[[ -z $(~/.acme.sh/acme.sh -v 2>/dev/null) ]] && yellow "未安装acme.sh证书申请，无法执行" && exit
 green "以下显示的域名就是已申请成功的域名证书"
 bash ~/.acme.sh/acme.sh --list | tail -1 | awk '{print $1}'
 echo
 #ab="1.无脑一键续期所有证书（推荐）\n2.选择指定的域名证书续期\n0.返回上一层\n 请选择："
 #readp "$ab" cd
-#case "$cd" in 
-#1 ) 
+#case "$cd" in
+#1 )
 green "开始续期证书…………" && sleep 3
 bash ~/.acme.sh/acme.sh --cron -f
 checktls
 #;;
-#2 ) 
+#2 )
 #readp "请输入要续期的域名证书（复制Main_Domain下显示的域名）:" ym
 #if [[ -n $(bash ~/.acme.sh/acme.sh --list | grep $ym) ]]; then
 #bash ~/.acme.sh/acme.sh --renew -d ${ym} --force --ecc
@@ -431,30 +431,30 @@ checktls
 #esac
 }
 uninstall(){
-[[ -z $(~/.acme.sh/acme.sh -v 2>/dev/null) ]] && yellow "未安装acme.sh证书申请，无法执行" && exit 
+[[ -z $(~/.acme.sh/acme.sh -v 2>/dev/null) ]] && yellow "未安装acme.sh证书申请，无法执行" && exit
 curl https://get.acme.sh | sh
 bash ~/.acme.sh/acme.sh --uninstall
 rm -rf /root/ygkkkca
 rm -rf ~/.acme.sh acme.sh
-sed -i '/acme.sh.env/d' ~/.bashrc 
+sed -i '/acme.sh.env/d' ~/.bashrc
 source ~/.bashrc
 uncronac
 [[ -z $(~/.acme.sh/acme.sh -v 2>/dev/null) ]] && green "acme.sh卸载完毕" || red "acme.sh卸载失败"
 }
 
 clear
-green "~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~"           
+green "~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~"
 echo -e "${bblue} ░██     ░██      ░██ ██ ██         ░█${plain}█   ░██     ░██   ░██     ░█${red}█   ░██${plain}  "
 echo -e "${bblue}  ░██   ░██      ░██    ░░██${plain}        ░██  ░██      ░██  ░██${red}      ░██  ░██${plain}   "
 echo -e "${bblue}   ░██ ░██      ░██ ${plain}                ░██ ██        ░██ █${red}█        ░██ ██  ${plain}   "
 echo -e "${bblue}     ░██        ░${plain}██    ░██ ██       ░██ ██        ░█${red}█ ██        ░██ ██  ${plain}  "
 echo -e "${bblue}     ░██ ${plain}        ░██    ░░██        ░██ ░██       ░${red}██ ░██       ░██ ░██ ${plain}  "
 echo -e "${bblue}     ░█${plain}█          ░██ ██ ██         ░██  ░░${red}██     ░██  ░░██     ░██  ░░██ ${plain}  "
-green "~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~" 
+green "~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~"
 white "甬哥Github项目  ：github.com/yonggekkk"
 white "甬哥blogger博客 ：ygkkk.blogspot.com"
 white "甬哥YouTube频道 ：www.youtube.com/@ygkkk"
-yellow "~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~" 
+yellow "~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~"
 green "Acme-yg脚本版本号 V26.3.11"
 yellow "提示："
 yellow "1、脚本不支持多IP的VPS，SSH登录的IP与VPS共网IP必须一致"
@@ -477,10 +477,10 @@ green " 4. 删除证书并卸载一键ACME证书申请脚本 "
 green " 0. 退出 "
 echo
 readp "请输入数字:" NumberInput
-case "$NumberInput" in     
+case "$NumberInput" in
 1 ) acme;;
 2 ) Certificate;;
 3 ) acmerenew;;
 4 ) uninstall;;
-* ) exit      
+* ) exit
 esac
