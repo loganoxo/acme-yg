@@ -395,7 +395,12 @@ fi
 cronac(){
 uncronac
 crontab -l > /tmp/crontab.tmp
-echo "0 0 * * * root bash ~/.acme.sh/acme.sh --cron >/dev/null 2>&1" >> /tmp/crontab.tmp
+
+# 每月的其他日子的 04:00 执行常规检查
+echo "0 4 1-4,6-19,21-31 * * /bin/bash /root/.acme.sh/acme.sh --cron >/dev/null 2>&1" >> /tmp/crontab.tmp
+# 每月的 5 号和 20 号的 04:00 执行强制续期 (-f)
+echo "0 4 5,20 * * /bin/bash /root/.acme.sh/acme.sh --cron -f >/dev/null 2>&1" >> /tmp/crontab.tmp
+
 crontab /tmp/crontab.tmp
 rm /tmp/crontab.tmp
 }
