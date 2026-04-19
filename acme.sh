@@ -284,17 +284,41 @@ ab="请选择托管域名解析服务商：\n1.Cloudflare\n2.腾讯云DNSPod\n3.
 readp "$ab" cd
 case "$cd" in
 1 )
-readp "请复制Cloudflare的Global API Key：" GAK
-export CF_Key="$GAK"
-readp "请输入登录Cloudflare的注册邮箱地址：" CFemail
-export CF_Email="$CFemail"
-if [[ $domainIP = $v4 ]]; then
-bash ~/.acme.sh/acme.sh --issue --dns dns_cf -d ${ym} -k ec-256 --server letsencrypt --insecure
-fi
-if [[ $domainIP = $v6 ]]; then
-bash ~/.acme.sh/acme.sh --issue --dns dns_cf -d ${ym} -k ec-256 --server letsencrypt --listen-v6 --insecure
-fi
+    # 增加一个清空逻辑, 确保环境纯净
+    unset CF_Token CF_Account_ID CF_Zone_ID CF_Key CF_Email
+    readp "\n1.Token模式(推荐)\n2.Global API Key模式(不安全)\n 请选择：" loganmode
+    case "$loganmode" in
+    1 )
+        readp "请复制Cloudflare的Token：" MY_CFTOKEN
+        export CF_Token="$MY_CFTOKEN"
+        readp "请输入Cloudflare的账户ID：" MY_ACCOUNTID
+        export CF_Account_ID="$MY_ACCOUNTID"
+        if [[ $domainIP = $v4 ]]; then
+        bash ~/.acme.sh/acme.sh --issue --dns dns_cf -d ${ym} -k ec-256 --server letsencrypt --insecure
+        fi
+        if [[ $domainIP = $v6 ]]; then
+        bash ~/.acme.sh/acme.sh --issue --dns dns_cf -d ${ym} -k ec-256 --server letsencrypt --listen-v6 --insecure
+        fi
+      ;;
+    2 )
+        readp "请复制Cloudflare的Global API Key：" GAK
+        export CF_Key="$GAK"
+        readp "请输入登录Cloudflare的注册邮箱地址：" CFemail
+        export CF_Email="$CFemail"
+        if [[ $domainIP = $v4 ]]; then
+        bash ~/.acme.sh/acme.sh --issue --dns dns_cf -d ${ym} -k ec-256 --server letsencrypt --insecure
+        fi
+        if [[ $domainIP = $v6 ]]; then
+        bash ~/.acme.sh/acme.sh --issue --dns dns_cf -d ${ym} -k ec-256 --server letsencrypt --listen-v6 --insecure
+        fi
+      ;;
+    *)
+        echo "输入错误,请输入 1 或 2"
+        exit 1
+      ;;
+    esac
 ;;
+
 2 )
 readp "请复制腾讯云DNSPod的DP_Id：" DPID
 export DP_Id="$DPID"
